@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Immobilienbewertung</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --ink:#1B2B44;
+    --paper:#F2F1ED;
+    --paper-2:#E8E5DC;
+    --slate:#3A3F47;
+    --slate-soft:#6B7079;
+    --brass:#A9803F;
+    --brass-dark:#7C5D2C;
+    --line:#D8D3C6;
+    --error:#9C4536;
+    --radius:2px;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--slate);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:32px 20px 48px;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--brass-dark);
+    margin:0 0 8px;
+  }
+
+  h1{
+    font-family:'Newsreader', serif;
+    font-weight:500;
+    font-size:clamp(28px, 4vw, 38px);
+    line-height:1.15;
+    margin:0 0 10px;
+    color:var(--ink);
+  }
+
+  .lede{
+    font-size:15px;
+    color:var(--slate-soft);
+    max-width:52ch;
+    margin:0 0 32px;
+    line-height:1.5;
+  }
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:0 1px 2px rgba(27,43,68,0.04);
+  }
+
+  fieldset{
+    border:none;
+    margin:0;
+    padding:24px;
+  }
+
+  .fieldset-divider{
+    border-top:1px solid var(--line);
+  }
+
+  legend{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--brass-dark);
+    padding:0 0 14px;
+    width:100%;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+
+  .field{margin-bottom:16px;}
+  .field.full{grid-column:1 / -1;}
+  .field:last-child{margin-bottom:0;}
+
+  label{
+    display:block;
+    font-size:12.5px;
+    font-weight:500;
+    color:var(--slate);
+    margin-bottom:6px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="tel"],
+  select{
+    width:100%;
+    padding:10px 11px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    appearance:none;
+    -webkit-appearance:none;
+  }
+
+  select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B7079'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+    padding-right:30px;
+  }
+
+  input:focus, select:focus{
+    outline:2px solid var(--brass);
+    outline-offset:1px;
+    border-color:var(--brass);
+  }
+
+  .unit-input{position:relative;}
+  .unit-input input{padding-right:38px;}
+  .unit-suffix{
+    position:absolute;
+    right:11px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:12px;
+    color:var(--slate-soft);
+    font-family:'IBM Plex Mono', monospace;
+    pointer-events:none;
+  }
+
+  .checks{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 20px;
+  }
+
+  .check{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:13.5px;
+  }
+
+  .check input{width:15px;height:15px;accent-color:var(--brass-dark);}
+
+  .sub-field{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+    display:none;
+  }
+
+  .sub-field.visible{display:block;}
+
+  .hint{
+    font-size:11.5px;
+    color:var(--slate-soft);
+    margin:5px 0 0;
+    line-height:1.5;
+  }
+
+  .cta-row{
+    padding:20px 24px 24px;
+    border-top:1px solid var(--line);
+  }
+
+  button.submit{
+    width:100%;
+    padding:14px;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    border-radius:var(--radius);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    letter-spacing:0.01em;
+    cursor:pointer;
+    transition:background 0.15s ease;
+  }
+
+  button.submit:hover{background:#0F1B2E;}
+  button.submit:disabled{background:var(--slate-soft);cursor:not-allowed;}
+
+  .fine-print{
+    font-size:11.5px;
+    color:var(--slate-soft);
+    text-align:center;
+    margin:12px 0 0;
+    line-height:1.5;
+  }
+
+  .error-msg{
+    color:var(--error);
+    font-size:12px;
+    margin-top:4px;
+    display:none;
+  }
+
+  .field.has-error input, .field.has-error select{border-color:var(--error);}
+  .field.has-error .error-msg{display:block;}
+
+  /* --- Result / Seal --- */
+  #result-view{display:none;}
+
+  .seal-block{
+    padding:36px 24px 30px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+
+  .seal{
+    width:132px;
+    height:132px;
+    margin:0 auto 20px;
+    border-radius:50%;
+    border:2px solid var(--brass);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(169,128,63,0.07), transparent 70%);
+  }
+
+  .seal::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border:1px dashed var(--brass);
+    border-radius:50%;
+    opacity:0.5;
+  }
+
+  .seal-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--brass-dark);
+  }
+
+  .result-range{
+    font-family:'Newsreader', serif;
+    font-size:clamp(24px, 5vw, 32px);
+    color:var(--ink);
+    margin:18px 0 4px;
+    font-weight:500;
+  }
+
+  .result-caption{
+    font-size:13px;
+    color:var(--slate-soft);
+    margin:0 0 4px;
+  }
+
+  .result-mid{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--brass-dark);
+  }
+
+  .lead-form{padding:24px;}
+
+  .result-note{
+    font-size:12.5px;
+    color:var(--slate-soft);
+    line-height:1.6;
+    padding:0 24px 20px;
+    margin-top:-6px;
+  }
+
+  .back-link{
+    display:inline-block;
+    margin-top:14px;
+    font-size:12.5px;
+    color:var(--brass-dark);
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:2px;
+  }
+
+  #thanks-view{
+    display:none;
+    text-align:center;
+    padding:48px 24px;
+  }
+
+  #thanks-view .seal-label{margin-bottom:14px;display:block;}
+
+  #thanks-view h2{
+    font-family:'Newsreader', serif;
+    font-weight:500;
+    font-size:22px;
+    color:var(--ink);
+    margin:0 0 8px;
+  }
+
+  #thanks-view p{
+    font-size:13.5px;
+    color:var(--slate-soft);
+    max-width:38ch;
+    margin:0 auto;
+    line-height:1.6;
+  }
+
+  @media (max-width:520px){
+    .grid{grid-template-columns:1fr;}
+    fieldset{padding:20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <p class="eyebrow">Kostenlose Ersteinschätzung</p>
+  <h1>Was ist Ihre Immobilie wert?</h1>
+  <p class="lede">Geben Sie ein paar Eckdaten ein und erhalten Sie eine erste Wertspanne für den Raum Stade. Unverbindlich, in unter einer Minute.</p>
+
+  <div class="card">
+
+    <!-- FORM VIEW -->
+    <form id="valuation-form">
+      <fieldset>
+        <legend>Objekt</legend>
+        <div class="field">
+          <label for="typ">Immobilientyp</label>
+          <select id="typ" required>
+            <option value="wohnung">Eigentumswohnung</option>
+            <option value="haus">Haus</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="region">Lage</label>
+          <select id="region" required></select>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="wohnflaeche">Wohnfläche</label>
+            <div class="unit-input">
+              <input type="number" id="wohnflaeche" min="10" step="1" placeholder="z. B. 95" required>
+              <span class="unit-suffix">m²</span>
+            </div>
+            <div class="error-msg">Bitte Wohnfläche angeben.</div>
+          </div>
+          <div class="field" id="grundstueck-field">
+            <label for="grundstueck">Grundstücksfläche</label>
+            <div class="unit-input">
+              <input type="number" id="grundstueck" min="0" step="1" placeholder="z. B. 450">
+              <span class="unit-suffix">m²</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="baujahr">Baujahr</label>
+            <input type="number" id="baujahr" min="1850" max="2026" placeholder="z. B. 1998" required>
+            <div class="error-msg">Bitte gültiges Baujahr angeben.</div>
+          </div>
+          <div class="field">
+            <label for="zustand">Zustand</label>
+            <select id="zustand">
+              <option value="renovierungsbeduerftig">Renovierungs- / sanierungsbedürftig</option>
+              <option value="normal" selected>Normal, gute Ausstattung</option>
+              <option value="neubau">Neubau / neuwertig</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset-divider">
+        <legend>Extras</legend>
+        <div class="field full">
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="balkon"> Balkon / Terrasse</label>
+            <label class="check"><input type="checkbox" id="garage"> Garage / Stellplatz</label>
+            <label class="check"><input type="checkbox" id="keller"> Keller</label>
+          </div>
+        </div>
+
+        <div class="field full sub-field" id="vermietet-field">
+          <label class="check"><input type="checkbox" id="vermietet"> Wohnung ist aktuell vermietet</label>
+          <div class="sub-field" id="kaltmiete-field">
+            <label for="kaltmiete">Monatliche Nettokaltmiete</label>
+            <div class="unit-input">
+              <input type="number" id="kaltmiete" min="0" step="10" placeholder="z. B. 650">
+              <span class="unit-suffix">€</span>
+            </div>
+            <p class="hint">Bei vermieteten Wohnungen wird der Wert über die Jahresnettokaltmiete ermittelt.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset-divider">
+        <legend>Kontakt — für Ihre Bewertung</legend>
+        <div class="grid">
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" required>
+            <div class="error-msg">Bitte Namen angeben.</div>
+          </div>
+          <div class="field">
+            <label for="email">E-Mail</label>
+            <input type="email" id="email" required>
+            <div class="error-msg">Bitte gültige E-Mail angeben.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="telefon">Telefon (optional)</label>
+          <input type="tel" id="telefon">
+        </div>
+      </fieldset>
+
+      <div class="cta-row">
+        <button type="submit" class="submit" id="submit-btn">Immobilie jetzt bewerten</button>
+        <p class="fine-print">Ihre Angaben werden ausschließlich zur Erstellung der Bewertung verwendet.</p>
+      </div>
+    </form>
+
+    <!-- RESULT VIEW -->
+    <div id="result-view">
+      <div class="seal-block">
+        <div class="seal">
+          <div>
+            <span class="seal-label">Wertindikation</span>
+          </div>
+        </div>
+        <p class="result-caption" id="result-caption">Geschätzte Wertspanne Ihrer Immobilie</p>
+        <p class="result-range" id="result-range">—</p>
+        <p class="result-mid" id="result-mid"></p>
+      </div>
+      <p class="result-note" id="result-note">Diese Zahl ist eine automatisierte Ersteinschätzung auf Basis regionaler Richtwerte — keine amtliche Bewertung. Für eine verbindliche, marktgerechte Einschätzung meldet sich unser Team persönlich bei Ihnen.</p>
+      <div class="lead-form">
+        <button type="button" class="submit" id="send-lead-btn">Persönliche Bewertung anfordern</button>
+        <p class="fine-print">Wir melden uns in der Regel innerhalb eines Werktags.</p>
+        <span class="back-link" id="back-link">← Angaben ändern</span>
+      </div>
+    </div>
+
+    <!-- THANKS VIEW -->
+    <div id="thanks-view">
+      <span class="seal-label">Anfrage übermittelt</span>
+      <h2>Vielen Dank, <span id="thanks-name"></span>.</h2>
+      <p>Wir haben Ihre Angaben erhalten und melden uns in Kürze mit einer persönlichen Einschätzung.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   KONFIGURATION — Zielregion Stade und Umgebung
+   =========================================================================
+   Für jede Region liegen reale Richtwerte in Euro/m² Wohnfläche vor, je
+   Immobilientyp (wohnung / haus) und Zustand (renovierungsbeduerftig /
+   normal / neubau). Diese Preise gelten je m² Wohnfläche und schließen bei
+   Häusern den Grundstücksanteil bereits mit ein — es gibt daher keinen
+   separaten Grundstückspreis-Aufschlag. Die Grundstücksfläche wird trotzdem
+   abgefragt und mit an die Anfrage übermittelt, damit Du sie bei der
+   persönlichen Einschätzung berücksichtigen kannst.
+   ========================================================================= */
+const CONFIG = {
+  regions: [
+    {
+      id: "stade", label: "Stade (Stadtgebiet)",
+      wohnung: { renovierungsbeduerftig: 1300, normal: 2605, neubau: 4232 },
+      haus:    { renovierungsbeduerftig: 1559, normal: 2805, neubau: 4511 },
+      rentMultiplier: 21,
+    },
+    {
+      id: "drochtersen", label: "Nordkehdingen (Drochtersen)",
+      wohnung: { renovierungsbeduerftig: 1786, normal: 2138, neubau: 3880 },
+      haus:    { renovierungsbeduerftig: 843,  normal: 2040, neubau: 4079 },
+      rentMultiplier: 18,
+    },
+    {
+      id: "buxtehude", label: "Buxtehude",
+      wohnung: { renovierungsbeduerftig: 1591, normal: 3146, neubau: 5440 },
+      haus:    { renovierungsbeduerftig: 1980, normal: 3576, neubau: 5671 },
+      rentMultiplier: 23,
+    },
+    {
+      id: "harsefeld", label: "Harsefeld",
+      wohnung: { renovierungsbeduerftig: 1625, normal: 2779, neubau: 4531 },
+      haus:    { renovierungsbeduerftig: 1410, normal: 2735, neubau: 4536 },
+      rentMultiplier: 19,
+    },
+    {
+      id: "ahlerstedt", label: "Ahlerstedt",
+      wohnung: { renovierungsbeduerftig: 2069, normal: 2434, neubau: 3200 },
+      haus:    { renovierungsbeduerftig: 904,  normal: 1960, neubau: 3316 },
+      rentMultiplier: 18,
+    },
+    {
+      id: "hemmoor", label: "Hemmoor",
+      wohnung: { renovierungsbeduerftig: 1372, normal: 1899, neubau: 3700 },
+      haus:    { renovierungsbeduerftig: 726,  normal: 1816, neubau: 3609 },
+      rentMultiplier: 17,
+    },
+    {
+      // Durchschnittswerte der sechs Zielregionen — Sicherheitsnetz für
+      // Objekte außerhalb der klar definierten Orte.
+      id: "sonstige", label: "Sonstige Lage in der Region",
+      wohnung: { renovierungsbeduerftig: 1624, normal: 2500, neubau: 4164 },
+      haus:    { renovierungsbeduerftig: 1237, normal: 2489, neubau: 4287 },
+      rentMultiplier: 19,
+    },
+  ],
+
+  // Feste Zuschläge in Euro für Extras (nur bei m²-basierter Bewertung)
+  extras: {
+    balkon: 8000,
+    garage: 12000,
+    keller: 6000,
+  },
+
+  // Ergebnis-Spanne um den Mittelwert bei der m²-basierten Bewertung
+  rangeSpread: 0.08, // +/- 8%
+
+  // Vervielfältiger für vermietete Wohnungen (Wert = Jahresnettokaltmiete x Faktor)
+  // ist jetzt je Region in CONFIG.regions[].rentMultiplier hinterlegt.
+  // Fallback, falls eine Region ausnahmsweise keinen eigenen Wert hat:
+  rentMultiplierFallback: 20,
+
+  // ---- Lead-Übermittlung -------------------------------------------------
+  // Option A (empfohlen für Wix): EmailJS (https://www.emailjs.com/)
+  //   1. Kostenloses Konto anlegen, E-Mail-Service + Template einrichten
+  //   2. Werte unten eintragen und useEmailJS auf true setzen
+  //   3. Im <head> dieses Widgets das EmailJS SDK einbinden:
+  //      <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  useEmailJS: false,
+  emailJS: {
+    serviceId: "DEINE_SERVICE_ID",
+    templateId: "DEIN_TEMPLATE_ID",
+    publicKey: "DEIN_PUBLIC_KEY",
+  },
+};
+/* ======================= Ende Konfiguration ============================ */
+
+const els = {
+  form: document.getElementById('valuation-form'),
+  resultView: document.getElementById('result-view'),
+  thanksView: document.getElementById('thanks-view'),
+  typ: document.getElementById('typ'),
+  region: document.getElementById('region'),
+  grundstueckField: document.getElementById('grundstueck-field'),
+  wohnflaeche: document.getElementById('wohnflaeche'),
+  grundstueck: document.getElementById('grundstueck'),
+  baujahr: document.getElementById('baujahr'),
+  zustand: document.getElementById('zustand'),
+  balkon: document.getElementById('balkon'),
+  garage: document.getElementById('garage'),
+  keller: document.getElementById('keller'),
+  vermietetField: document.getElementById('vermietet-field'),
+  vermietet: document.getElementById('vermietet'),
+  kaltmieteField: document.getElementById('kaltmiete-field'),
+  kaltmiete: document.getElementById('kaltmiete'),
+  name: document.getElementById('name'),
+  email: document.getElementById('email'),
+  telefon: document.getElementById('telefon'),
+  resultCaption: document.getElementById('result-caption'),
+  resultRange: document.getElementById('result-range'),
+  resultMid: document.getElementById('result-mid'),
+  resultNote: document.getElementById('result-note'),
+  sendLeadBtn: document.getElementById('send-lead-btn'),
+  backLink: document.getElementById('back-link'),
+  thanksName: document.getElementById('thanks-name'),
+  submitBtn: document.getElementById('submit-btn'),
+};
+
+// Regionen befüllen
+CONFIG.regions.forEach(r => {
+  const opt = document.createElement('option');
+  opt.value = r.id;
+  opt.textContent = r.label;
+  els.region.appendChild(opt);
+});
+
+// Grundstücksfeld nur bei Haus, Vermietet-Feld nur bei Wohnung zeigen
+function toggleTypFields(){
+  const isHaus = els.typ.value === 'haus';
+  els.grundstueckField.style.display = isHaus ? '' : 'none';
+  els.vermietetField.classList.toggle('visible', !isHaus);
+  if (isHaus){
+    els.vermietet.checked = false;
+    toggleKaltmiete();
+  }
+}
+function toggleKaltmiete(){
+  els.kaltmieteField.classList.toggle('visible', els.vermietet.checked);
+}
+els.typ.addEventListener('change', toggleTypFields);
+els.vermietet.addEventListener('change', toggleKaltmiete);
+toggleTypFields();
+toggleKaltmiete();
+
+function fmtEUR(n){
+  return new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR', maximumFractionDigits:0 }).format(n);
+}
+
+function computeValuation(data){
+  const region = CONFIG.regions.find(r => r.id === data.region) || CONFIG.regions[CONFIG.regions.length-1];
+
+  // Vermietete Wohnung: Ertragswert über Jahresnettokaltmiete x Faktor (regionsabhängig)
+  if (data.typ === 'wohnung' && data.vermietet && data.kaltmiete > 0){
+    const multiplier = region.rentMultiplier ?? CONFIG.rentMultiplierFallback;
+    const value = data.kaltmiete * 12 * multiplier;
+    return { method: 'rent', low: value, mid: value, high: value, multiplier };
+  }
+
+  // Standard: m²-basierte Bewertung nach Zustand
+  const priceTable = region[data.typ];
+  const pricePerM2 = priceTable[data.zustand];
+
+  let mid = data.wohnflaeche * pricePerM2;
+
+  if (data.balkon) mid += CONFIG.extras.balkon;
+  if (data.garage) mid += CONFIG.extras.garage;
+  if (data.keller) mid += CONFIG.extras.keller;
+
+  const low = mid * (1 - CONFIG.rangeSpread);
+  const high = mid * (1 + CONFIG.rangeSpread);
+
+  return { method: 'sqm', low, mid, high };
+}
+
+function clearErrors(){
+  document.querySelectorAll('.field.has-error').forEach(f => f.classList.remove('has-error'));
+}
+
+function validate(data){
+  clearErrors();
+  let ok = true;
+  const require = (val, fieldId) => {
+    if (!val){
+      document.getElementById(fieldId).closest('.field').classList.add('has-error');
+      ok = false;
+    }
+  };
+  require(data.wohnflaeche, 'wohnflaeche');
+  require(data.baujahr && data.baujahr > 1850 && data.baujahr <= new Date().getFullYear(), 'baujahr');
+  require(data.name, 'name');
+  require(data.email && /\S+@\S+\.\S+/.test(data.email), 'email');
+  if (data.vermietet && !(data.kaltmiete > 0)){
+    document.getElementById('kaltmiete').closest('.field, .sub-field').classList.add('has-error');
+    ok = false;
+  }
+  return ok;
+}
+
+let lastResult = null;
+let lastData = null;
+
+els.form.addEventListener('submit', function(e){
+  e.preventDefault();
+
+  const data = {
+    typ: els.typ.value,
+    region: els.region.value,
+    wohnflaeche: parseFloat(els.wohnflaeche.value),
+    grundstueck: parseFloat(els.grundstueck.value) || 0,
+    baujahr: parseInt(els.baujahr.value, 10),
+    zustand: els.zustand.value,
+    balkon: els.balkon.checked,
+    garage: els.garage.checked,
+    keller: els.keller.checked,
+    vermietet: els.typ.value === 'wohnung' && els.vermietet.checked,
+    kaltmiete: parseFloat(els.kaltmiete.value) || 0,
+    name: els.name.value.trim(),
+    email: els.email.value.trim(),
+    telefon: els.telefon.value.trim(),
+  };
+
+  if (!validate(data)) return;
+
+  const result = computeValuation(data);
+  lastResult = result;
+  lastData = data;
+
+  if (result.method === 'rent'){
+    els.resultCaption.textContent = 'Ertragswert auf Basis der Kaltmiete';
+    els.resultRange.textContent = fmtEUR(result.mid);
+    els.resultMid.textContent = `Jahresnettokaltmiete × ${result.multiplier}`;
+    els.resultNote.textContent = 'Diese Zahl ist eine automatisierte Ersteinschätzung nach dem Rohertragsverfahren — keine amtliche Bewertung. Für eine verbindliche, marktgerechte Einschätzung meldet sich unser Team persönlich bei Ihnen.';
+  } else {
+    els.resultCaption.textContent = 'Geschätzte Wertspanne Ihrer Immobilie';
+    els.resultRange.textContent = `${fmtEUR(result.low)} – ${fmtEUR(result.high)}`;
+    els.resultMid.textContent = `Richtwert: ${fmtEUR(result.mid)}`;
+    els.resultNote.textContent = 'Diese Zahl ist eine automatisierte Ersteinschätzung auf Basis regionaler Richtwerte — keine amtliche Bewertung. Für eine verbindliche, marktgerechte Einschätzung meldet sich unser Team persönlich bei Ihnen.';
+  }
+
+  els.form.style.display = 'none';
+  els.resultView.style.display = 'block';
+});
+
+els.backLink.addEventListener('click', function(){
+  els.resultView.style.display = 'none';
+  els.form.style.display = 'block';
+});
+
+els.sendLeadBtn.addEventListener('click', async function(){
+  if (!lastData) return;
+  els.sendLeadBtn.disabled = true;
+  els.sendLeadBtn.textContent = 'Wird gesendet…';
+
+  const payload = {
+    ...lastData,
+    wertspanne: lastResult.method === 'rent'
+      ? fmtEUR(lastResult.mid)
+      : `${fmtEUR(lastResult.low)} - ${fmtEUR(lastResult.high)}`,
+    richtwert: fmtEUR(lastResult.mid),
+    methode: lastResult.method === 'rent' ? `Ertragswert (Kaltmiete x ${lastResult.multiplier})` : 'm²-Vergleichswert',
+  };
+
+  try{
+    if (CONFIG.useEmailJS && window.emailjs){
+      await window.emailjs.send(CONFIG.emailJS.serviceId, CONFIG.emailJS.templateId, payload, CONFIG.emailJS.publicKey);
+    } else {
+      const subject = encodeURIComponent(`Bewertungsanfrage: ${payload.name}`);
+      const body = encodeURIComponent(
+        `Name: ${payload.name}\nE-Mail: ${payload.email}\nTelefon: ${payload.telefon}\n\n` +
+        `Typ: ${payload.typ}\nRegion: ${payload.region}\nWohnfläche: ${payload.wohnflaeche} m²\n` +
+        `Grundstück: ${payload.grundstueck} m²\nBaujahr: ${payload.baujahr}\nZustand: ${payload.zustand}\n` +
+        (payload.vermietet ? `Vermietet, Kaltmiete: ${payload.kaltmiete} €/Monat\n` : ``) +
+        `\nMethode: ${payload.methode}\nGeschätzter Wert: ${payload.wertspanne}\nRichtwert: ${payload.richtwert}`
+      );
+      window.location.href = `mailto:DEINE-EMAIL@beispiel.de?subject=${subject}&body=${body}`;
+    }
+
+    els.thanksName.textContent = lastData.name;
+    els.resultView.style.display = 'none';
+    els.thanksView.style.display = 'block';
+  } catch(err){
+    els.sendLeadBtn.disabled = false;
+    els.sendLeadBtn.textContent = 'Persönliche Bewertung anfordern';
+    alert('Beim Senden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.');
+    console.error(err);
+  }
+});
+</script>
+
+</body>
+</html>
